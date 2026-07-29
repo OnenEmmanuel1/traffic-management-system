@@ -1,0 +1,212 @@
+<%- include('../partials/header') %>
+
+<!-- Two-Column Telemetry Dashboard Grid (Kemetra Style) -->
+<div class="tms-dashboard-layout" style="grid-template-columns: 1.15fr 1fr; gap: 20px; margin-bottom: 20px;">
+  
+  <!-- LEFT COLUMN: Map & Inspector -->
+  <div class="tms-dashboard-column">
+    
+    <!-- Central Map Frame -->
+    <div class="tms-card tms-map-card" style="position: relative; display: flex; flex-direction: column; overflow: hidden; padding: 0; min-height: 480px; border: 1px solid var(--tms-color-border);">
+      
+      <!-- Top-Left overlay HUD label -->
+      <div class="tms-hud-overlay-top-left" style="padding: 10px 14px;">
+        <h3 style="font-size: 0.85rem; font-weight: 700; margin: 0; display: flex; align-items: center; gap: 6px;">
+          <span class="tms-status-dot" style="margin: 0;"></span>
+          <span>Live Uyo Traffic Map</span>
+        </h3>
+        <span style="font-size: 0.68rem; color: var(--tms-color-text-muted);">Real-time monitoring & Dijkstra Routing</span>
+      </div>
+
+      <!-- Top-Right mock zoom HUD -->
+      <div class="tms-hud-overlay-top-right">
+        <button class="tms-hud-btn" title="Zoom In" onclick="console.log('Mock zoom in')"><i class="fa-solid fa-plus"></i></button>
+        <button class="tms-hud-btn" title="Zoom Out" onclick="console.log('Mock zoom out')"><i class="fa-solid fa-minus"></i></button>
+        <button class="tms-hud-btn" title="Reset View" onclick="console.log('Mock reset')"><i class="fa-solid fa-expand"></i></button>
+      </div>
+
+      <!-- Bottom-Left Map Legend HUD -->
+      <div class="tms-hud-overlay-bottom-left" style="padding: 8px 12px;">
+        <div class="tms-d-flex tms-align-center" style="gap: 12px; font-weight: 500; font-size: 0.72rem;">
+          <span style="color: var(--tms-color-text-muted);">Status:</span>
+          <span style="display:inline-flex; align-items:center; gap:4px; font-weight: 600;"><span class="tms-alert-dot tms-alert-dot-green" style="position: static; display: inline-block; width:6px; height:6px; border-radius: 50%; margin:0;"></span> Low</span>
+          <span style="display:inline-flex; align-items:center; gap:4px; font-weight: 600;"><span class="tms-alert-dot tms-alert-dot-amber" style="position: static; display: inline-block; width:6px; height:6px; border-radius: 50%; margin:0;"></span> Mod</span>
+          <span style="display:inline-flex; align-items:center; gap:4px; font-weight: 600;"><span class="tms-alert-dot tms-alert-dot-red" style="position: static; display: inline-block; width:6px; height:6px; border-radius: 50%; margin:0;"></span> High</span>
+        </div>
+      </div>
+
+      <!-- Live SVG network diagram -->
+      <div class="tms-map-visualizer" style="flex: 1; border: none; min-height: 480px;">
+        <svg id="tms-network-svg" class="tms-map-svg" viewBox="0 0 800 600"></svg>
+      </div>
+
+    </div>
+
+    <!-- Live Node details inspector -->
+    <div class="tms-card" id="tms-info-panel" style="padding: 16px;">
+      <div class="tms-card-title" style="border-bottom: 1px solid var(--tms-color-border); padding-bottom: 8px; margin-bottom: 8px; font-size: 0.85rem; font-weight: 700;">
+        <i class="fa-solid fa-magnifying-glass-chart" style="color: #16a34a; margin-right: 5px;"></i> Telemetry Inspector
+      </div>
+      <div id="tms-info-panel-content">
+        <p class="tms-text-muted" style="font-size: 0.8rem;">
+          Click on any intersection node (blue circle) or road segment line on the map to load its live approach phases and traffic statistics.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RIGHT COLUMN: Metrics, Insights, Alerts & CTECC -->
+  <div class="tms-dashboard-column">
+    
+    <!-- 1. Key Metrics Section -->
+    <div class="tms-mb-md">
+      <div class="tms-d-flex tms-justify-between tms-align-center" style="margin-bottom: 10px;">
+        <h2 style="font-size: 0.95rem; font-weight: 700; color: var(--tms-color-text-main);">Key Metrics</h2>
+        <span style="font-size: 0.75rem; color: var(--tms-color-text-muted); cursor: pointer; font-weight: 500;">Last 24 Hours <i class="fa-solid fa-chevron-down" style="font-size: 0.65rem; margin-left: 2px;"></i></span>
+      </div>
+      
+      <div class="tms-grid" style="grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 0;">
+        
+        <!-- Metric 1: Active Vehicles -->
+        <div class="tms-card" style="padding: 14px; flex-direction: row; align-items: center; gap: 12px;">
+          <div class="tms-icon-badge" style="background-color: #e0f2fe; color: #0284c7; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+            <i class="fa-solid fa-car-side"></i>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; font-weight: 700; color: var(--tms-color-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Active Vehicles</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--tms-color-text-main); margin-top: 1px;" id="hud-active-vehicles">0</div>
+          </div>
+        </div>
+
+        <!-- Metric 2: Congestion Saturation -->
+        <div class="tms-card" style="padding: 14px; flex-direction: row; align-items: center; gap: 12px;">
+          <div class="tms-icon-badge" id="hud-congestion-badge" style="background-color: #fef3c7; color: #d97706; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+            <i class="fa-solid fa-gauge-simple-high"></i>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; font-weight: 700; color: var(--tms-color-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Congestion Saturation</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--tms-color-text-main); margin-top: 1px;" id="hud-congestion-pct">0%</div>
+          </div>
+        </div>
+
+        <!-- Metric 3: Active Intersections -->
+        <div class="tms-card" style="padding: 14px; flex-direction: row; align-items: center; gap: 12px;">
+          <div class="tms-icon-badge" style="background-color: #d1fae5; color: #059669; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+            <i class="fa-solid fa-circle-nodes"></i>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; font-weight: 700; color: var(--tms-color-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Active Nodes</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--tms-color-text-main); margin-top: 1px;"><%= stats.intersections %> / <%= stats.intersections %></div>
+          </div>
+        </div>
+
+        <!-- Metric 4: Road Segments -->
+        <div class="tms-card" style="padding: 14px; flex-direction: row; align-items: center; gap: 12px;">
+          <div class="tms-icon-badge" style="background-color: #f1f5f9; color: #475569; width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.05rem;">
+            <i class="fa-solid fa-road"></i>
+          </div>
+          <div>
+            <div style="font-size: 0.68rem; font-weight: 700; color: var(--tms-color-text-muted); text-transform: uppercase; letter-spacing: 0.05em;">Road Segments</div>
+            <div style="font-size: 1.25rem; font-weight: 800; color: var(--tms-color-text-main); margin-top: 1px;"><%= stats.roads %> / <%= stats.roads %></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. Traffic Insights Section -->
+    <div class="tms-mb-md">
+      <div class="tms-d-flex tms-justify-between tms-align-center" style="margin-bottom: 10px;">
+        <h2 style="font-size: 0.95rem; font-weight: 700; color: var(--tms-color-text-main);">Traffic Insights</h2>
+        <div style="display: flex; gap: 8px; font-size: 0.72rem; color: var(--tms-color-text-muted); font-weight: 500;">
+          <span>Last 3 Hours <i class="fa-solid fa-chevron-down" style="font-size: 0.6rem;"></i></span>
+          <span>Northbound <i class="fa-solid fa-chevron-down" style="font-size: 0.6rem;"></i></span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+        
+        <!-- Left Insight Card: Vehicle Count Trend -->
+        <div class="tms-card" style="padding: 16px; min-height: 190px;">
+          <div class="tms-d-flex tms-justify-between tms-align-center" style="font-size: 0.8rem; font-weight: 700; color: var(--tms-color-text-main); border-bottom: 1px solid var(--tms-color-border); padding-bottom: 8px; margin-bottom: 10px;">
+            <span><i class="fa-solid fa-car-side" style="color: #ea580c; margin-right: 5px;"></i> Vehicle Count</span>
+            <span style="font-size: 0.65rem; color: var(--tms-color-text-muted); font-weight: 500;">Live Trend</span>
+          </div>
+          <div>
+            <span style="font-size: 1.7rem; font-weight: 800; color: #ea580c;"><%= stats.avgVehicles %> <span style="font-size: 0.85rem; color: var(--tms-color-text-muted); font-weight: 600; margin-left: 2px;">VEH</span></span>
+          </div>
+          <div style="position: relative; height: 75px; width: 100%; margin-top: 10px; background-color: #f8fafc; border-radius: 6px; border: 1px solid var(--tms-color-border); padding: 5px;">
+            <svg viewBox="0 0 200 80" style="width: 100%; height: 100%; display: block;">
+              <!-- Grid Lines -->
+              <line x1="10" y1="15" x2="190" y2="15" stroke="#e2e8f0" stroke-width="0.5"></line>
+              <line x1="10" y1="40" x2="190" y2="40" stroke="#e2e8f0" stroke-width="0.5"></line>
+              <line x1="10" y1="65" x2="190" y2="65" stroke="#e2e8f0" stroke-width="0.5"></line>
+              
+              <!-- Trend Lines -->
+              <path d="M10,55 L40,45 L70,60 L100,25 L130,50 L160,35 L190,20" fill="none" stroke="#ea580c" stroke-width="1.5"></path>
+              <path d="M10,65 L40,60 L70,50 L100,40 L130,30 L160,40 L190,25" fill="none" stroke="#cbd5e1" stroke-dasharray="2" stroke-width="1"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Insight Card: Lane Load Distribution -->
+        <div class="tms-card" style="padding: 16px; min-height: 190px;">
+          <div class="tms-d-flex tms-justify-between tms-align-center" style="font-size: 0.8rem; font-weight: 700; color: var(--tms-color-text-main); border-bottom: 1px solid var(--tms-color-border); padding-bottom: 8px; margin-bottom: 10px;">
+            <span><i class="fa-solid fa-chart-bar" style="color: #8b5cf6; margin-right: 5px;"></i> Busiest Segments</span>
+            <span style="font-size: 0.65rem; color: var(--tms-color-text-muted); font-weight: 500;">Ratio / Load</span>
+          </div>
+          <div class="tms-flex-column" id="hud-traffic-flow-bars" style="gap: 12px; padding: 4px 0; overflow-y: auto; max-height: 120px;">
+            <div class="tms-text-center tms-text-muted" style="font-size: 0.75rem; padding: 10px 0;">Loading lane capacity stats...</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. Bottom Panels: Alerts & Junction Status -->
+    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+      
+      <!-- Recent Alerts Card -->
+      <div class="tms-card" style="padding: 16px; min-height: 220px;">
+        <div class="tms-card-title" style="font-size: 0.8rem; font-weight: 700; border-bottom: 1px solid var(--tms-color-border); padding-bottom: 8px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-bell-exclamation" style="color: #ef4444;"></i> <span>Recent Alerts</span>
+        </div>
+        <div class="tms-alert-feed" id="hud-alerts-feed" style="min-height: 140px; max-height: 170px; overflow-y: auto;">
+          <div class="tms-text-center tms-text-muted" style="font-size: 0.72rem; padding-top: 20px;">Awaiting telemetry...</div>
+        </div>
+      </div>
+
+      <!-- CTECC Junction Signal Status Card -->
+      <div class="tms-card" style="padding: 16px; min-height: 220px;">
+        <div class="tms-card-title" style="font-size: 0.8rem; font-weight: 700; border-bottom: 1px solid var(--tms-color-border); padding-bottom: 8px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;">
+          <i class="fa-solid fa-tower-broadcast" style="color: #16a34a;"></i> <span>Junction Status</span>
+        </div>
+        <div id="ctecc-signals-list" class="tms-flex-column" style="gap: 8px; margin-top: 8px; max-height: 170px; overflow-y: auto; padding-right: 4px;">
+          <div class="tms-text-center tms-text-muted" style="font-size: 0.72rem; padding-top: 20px;">Connecting to grid...</div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Congestion Distribution Donut (Keep hidden so JS code modifying its elements still runs without errors) -->
+<div style="display: none;">
+  <svg width="10" height="10" viewBox="0 0 36 36">
+    <circle cx="18" cy="18" r="15.915" fill="none" stroke="#1e293b" stroke-width="3.5"></circle>
+    <circle id="donut-high" cx="18" cy="18" r="15.915" fill="none" stroke="var(--tms-color-high)"></circle>
+    <circle id="donut-mod" cx="18" cy="18" r="15.915" fill="none" stroke="var(--tms-color-moderate)"></circle>
+    <circle id="donut-low" cx="18" cy="18" r="15.915" fill="none" stroke="var(--tms-color-low)"></circle>
+    <text id="donut-center-text" x="18" y="20.2">0%</text>
+  </svg>
+  <span id="hud-donut-low-lbl">0</span>
+  <span id="hud-donut-mod-lbl">0</span>
+  <span id="hud-donut-high-lbl">0</span>
+</div>
+
+<script src="/js/adminMap.js"></script>
+
+<%- include('../partials/footer') %>

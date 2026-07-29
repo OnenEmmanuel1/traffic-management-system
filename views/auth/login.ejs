@@ -1,0 +1,77 @@
+<%- include('../partials/header') %>
+
+<div class="tms-login-layout" style="margin: auto; width: 100%; max-width: 450px; padding: 40px 0;">
+  <div class="tms-login-card">
+    <div class="tms-text-center tms-mb-lg">
+      <i class="fa-solid fa-traffic-light" style="font-size: 2.5rem; color: var(--tms-color-primary);"></i>
+      <h2 class="tms-mt-md" style="font-weight: 700; margin-top: 15px;">Admin Console</h2>
+      <p class="tms-text-muted" style="font-size: 0.85rem;">TrafficFlow Selected Intersections, Uyo</p>
+    </div>
+    
+    <div id="tms-login-error" class="tms-alert tms-alert-danger" style="display: none; padding: 10px; margin-bottom: 15px;"></div>
+    
+    <form id="tms-login-form">
+      <div class="tms-form-group">
+        <label class="tms-label" for="email">Admin Email</label>
+        <input type="email" id="email" class="tms-input" placeholder="admin@traffic.uyo" required value="admin@traffic.uyo">
+      </div>
+      <div class="tms-form-group">
+        <label class="tms-label" for="password">Password</label>
+        <input type="password" id="password" class="tms-input" placeholder="••••••••" required value="admin123">
+      </div>
+      
+      <button type="submit" class="tms-btn tms-btn-primary tms-btn-block tms-mt-lg" id="tms-login-btn" style="width: 100%; padding: 10px; margin-top: 20px;">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+    </form>
+    
+    <div class="tms-text-center tms-mt-md" style="margin-top: 20px;">
+      <a href="/" class="tms-text-muted" style="font-size: 0.8rem; text-decoration: underline;"><i class="fa-solid fa-arrow-left"></i> Back to Public Route Planner</a>
+    </div>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('tms-login-form');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const errorBox = document.getElementById('tms-login-error');
+  const btn = document.getElementById('tms-login-btn');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errorBox.style.display = 'none';
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Authenticating...';
+
+    try {
+      const response = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: emailInput.value,
+          password: passwordInput.value
+        })
+      });
+      const res = await response.json();
+
+      if (res.success) {
+        window.location.href = '/admin/dashboard';
+      } else {
+        errorBox.textContent = res.error || 'Invalid credentials.';
+        errorBox.style.display = 'block';
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+      }
+    } catch (err) {
+      errorBox.textContent = 'Failed to connect to authentication server.';
+      errorBox.style.display = 'block';
+      btn.disabled = false;
+      btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In';
+    }
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

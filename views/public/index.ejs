@@ -1,0 +1,64 @@
+<%- include('../partials/header') %>
+
+<div class="tms-page-header">
+  <h1 class="tms-page-title">Uyo City Routing & Traffic Planner</h1>
+  <p class="tms-page-subtitle">Submit a route query to find the congestion-optimized path using Dijkstra's algorithm</p>
+</div>
+
+<div class="tms-d-flex tms-flex-row tms-gap-lg tms-w-100">
+  
+  <!-- Left Side: Route Planning inputs & outputs -->
+  <div class="tms-card" style="flex: 1.1; min-width: 280px; height: fit-content;">
+    <div class="tms-card-title"><i class="fa-solid fa-compass"></i> Route Optimizer</div>
+    
+    <form id="tms-routing-form" style="margin-top: 10px;">
+      <div class="tms-form-group">
+        <label class="tms-label" for="tms-source-select">Origin Intersection</label>
+        <select id="tms-source-select" class="tms-select" required>
+          <option value="">-- Select Origin Point --</option>
+          <% intersections.forEach(node => { %>
+            <option value="<%= node.id %>"><%= node.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="tms-destination-select">Destination Intersection</label>
+        <select id="tms-destination-select" class="tms-select" required>
+          <option value="">-- Select Target Point --</option>
+          <% intersections.forEach(node => { %>
+            <option value="<%= node.id %>"><%= node.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      
+      <button type="submit" class="tms-btn tms-btn-primary tms-btn-block tms-mt-md" style="width:100%; padding: 8px;">
+        <i class="fa-solid fa-map-pin"></i> Find Optimal Route
+      </button>
+    </form>
+
+    <!-- Path Calculation Result Pane -->
+    <div id="tms-route-details" class="tms-mt-lg" style="margin-top: 25px; border-top: 1px solid var(--tms-color-border); padding-top: 15px;">
+      <p class="tms-text-muted" style="font-size: 0.85rem; line-height: 1.6;">
+        Choose your travel endpoints in the fields above, or <strong>click directly on any intersection node (circles) on the map</strong> to set your start and end points instantly.
+      </p>
+    </div>
+  </div>
+
+  <!-- Right Side: SVG Network Map -->
+  <div class="tms-card tms-map-card" style="flex: 2.2; display: flex; flex-direction: column;">
+    <div class="tms-card-title" style="margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;">
+      <span><i class="fa-solid fa-route"></i> Live Congestion Heatmap Diagram</span>
+      <span class="tms-badge tms-badge-low" style="font-size: 0.65rem;"><i class="fa-solid fa-check-double"></i> Routing Live</span>
+    </div>
+    
+    <div class="tms-map-visualizer" style="flex: 1;">
+      <svg id="tms-user-network-svg" class="tms-map-svg" viewBox="0 0 800 600"></svg>
+    </div>
+  </div>
+
+</div>
+
+<script src="/js/userMap.js"></script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,234 @@
+<%- include('../partials/header') %>
+
+<div class="tms-page-header">
+  <h1 class="tms-page-title">Manage Road Segments</h1>
+  <p class="tms-page-subtitle">Configure directed road network edges, capacities, and base travel costs</p>
+</div>
+
+<div class="tms-d-flex tms-flex-row tms-gap-lg tms-w-100">
+  
+  <!-- Left Side: Road Form (Create or Edit) -->
+  <div class="tms-card" style="flex: 1; height: fit-content;">
+    <div class="tms-card-title" id="form-title"><i class="fa-solid fa-circle-plus"></i> Add Road Segment</div>
+    
+    <div id="form-alert" class="tms-alert tms-alert-danger" style="display:none; padding: 10px; margin-bottom: 12px;"></div>
+    
+    <form id="road-form">
+      <input type="hidden" id="road-id" value="">
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="road-from">Source Intersection (Origin)</label>
+        <select id="road-from" class="tms-select" required>
+          <option value="">-- Choose Origin Node --</option>
+          <% intersections.forEach(node => { %>
+            <option value="<%= node.id %>"><%= node.name %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="road-to">Destination Intersection</label>
+        <select id="road-to" class="tms-select" required>
+          <option value="">-- Choose Destination Node --</option>
+          <% intersections.forEach(node => { %>
+            <option value="<%= node.id %>"><%= node.name %></option>
+          <% }) %>
+        </select>
+      </div>
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="road-capacity">Vehicle Capacity</label>
+        <input type="number" id="road-capacity" class="tms-input" min="10" max="1000" placeholder="e.g. 120" required>
+        <span class="tms-text-muted" style="font-size:0.75rem;">Max vehicles allowed on road before full congestion</span>
+      </div>
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="road-time">Base Travel Time (seconds)</label>
+        <input type="number" id="road-time" class="tms-input" min="1" max="1200" placeholder="e.g. 150" required>
+        <span class="tms-text-muted" style="font-size:0.75rem;">Normal driving duration under zero traffic delay</span>
+      </div>
+      
+      <div class="tms-d-flex tms-gap-sm tms-mt-lg">
+        <button type="submit" class="tms-btn tms-btn-primary" id="submit-btn" style="flex: 1;">
+          <i class="fa-solid fa-save"></i> Save Segment
+        </button>
+        <button type="button" class="tms-btn tms-btn-secondary" id="cancel-btn" style="display: none;">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Side: Roads List Table -->
+  <div class="tms-card" style="flex: 2;">
+    <div class="tms-card-title"><i class="fa-solid fa-list"></i> Configured Road Segments (Edges)</div>
+    
+    <div class="tms-table-responsive">
+      <table class="tms-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Origin Node</th>
+            <th>Destination Node</th>
+            <th>Capacity</th>
+            <th>Base Time</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (roads.length === 0) { %>
+            <tr>
+              <td colspan="6" class="tms-text-center tms-text-muted">No road segments configured in system.</td>
+            </tr>
+          <% } else { %>
+            <% roads.forEach(road => { %>
+              <tr id="row-<%= road.id %>">
+                <td>#<%= road.id %></td>
+                <td><%= road.from_name %></td>
+                <td><%= road.to_name %></td>
+                <td><%= road.capacity %> vehicles</td>
+                <td><%= Math.round(road.base_travel_time) %>s</td>
+                <td>
+                  <div class="tms-d-flex tms-gap-sm">
+                    <button class="tms-btn tms-btn-secondary edit-btn" style="padding: 4px 8px; font-size: 0.8rem;"
+                            data-id="<%= road.id %>"
+                            data-from="<%= road.from_intersection_id %>"
+                            data-to="<%= road.to_intersection_id %>"
+                            data-capacity="<%= road.capacity %>"
+                            data-time="<%= road.base_travel_time %>">
+                      <i class="fa-solid fa-edit"></i> Edit
+                    </button>
+                    <button class="tms-btn tms-btn-danger delete-btn" style="padding: 4px 8px; font-size: 0.8rem;"
+                            data-id="<%= road.id %>">
+                      <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('road-form');
+  const idInput = document.getElementById('road-id');
+  const fromSelect = document.getElementById('road-from');
+  const toSelect = document.getElementById('road-to');
+  const capacityInput = document.getElementById('road-capacity');
+  const timeInput = document.getElementById('road-time');
+  
+  const formTitle = document.getElementById('form-title');
+  const submitBtn = document.getElementById('submit-btn');
+  const cancelBtn = document.getElementById('cancel-btn');
+  const formAlert = document.getElementById('form-alert');
+
+  // Edit Click Handler
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const fromId = btn.getAttribute('data-from');
+      const toId = btn.getAttribute('data-to');
+      const capacity = btn.getAttribute('data-capacity');
+      const time = btn.getAttribute('data-time');
+
+      idInput.value = id;
+      fromSelect.value = fromId;
+      toSelect.value = toId;
+      capacityInput.value = capacity;
+      timeInput.value = Math.round(time);
+
+      formTitle.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Road Segment #${id}`;
+      submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> Update Segment`;
+      cancelBtn.style.display = 'inline-flex';
+      formAlert.style.display = 'none';
+
+      form.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Cancel Handler
+  cancelBtn.addEventListener('click', () => {
+    resetForm();
+  });
+
+  function resetForm() {
+    idInput.value = '';
+    form.reset();
+    formTitle.innerHTML = `<i class="fa-solid fa-circle-plus"></i> Add Road Segment`;
+    submitBtn.innerHTML = `<i class="fa-solid fa-save"></i> Save Segment`;
+    cancelBtn.style.display = 'none';
+    formAlert.style.display = 'none';
+  }
+
+  // Delete Click Handler
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      if (confirm(`Are you sure you want to delete Road Segment #${id}? Connected signal timers and simulation logs will be removed.`)) {
+        try {
+          const res = await fetch(`/api/admin/roads/${id}`, { method: 'DELETE' }).then(r => r.json());
+          if (res.success) {
+            window.location.reload();
+          } else {
+            alert(res.error || 'Failed to delete road segment.');
+          }
+        } catch (err) {
+          alert('Network connection error.');
+        }
+      }
+    });
+  });
+
+  // Submit Handler
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formAlert.style.display = 'none';
+    
+    const id = idInput.value;
+    const fromId = fromSelect.value;
+    const toId = toSelect.value;
+
+    if (fromId === toId) {
+      formAlert.textContent = 'Origin and destination cannot be the same intersection node.';
+      formAlert.style.display = 'block';
+      return;
+    }
+
+    const bodyData = {
+      from_intersection_id: parseInt(fromId),
+      to_intersection_id: parseInt(toId),
+      capacity: parseInt(capacityInput.value),
+      base_travel_time: parseFloat(timeInput.value)
+    };
+
+    const url = id ? `/api/admin/roads/${id}` : '/api/admin/roads';
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      }).then(r => r.json());
+
+      if (res.success) {
+        window.location.reload();
+      } else {
+        formAlert.textContent = res.error || 'Failed to save road segment.';
+        formAlert.style.display = 'block';
+      }
+    } catch (err) {
+      formAlert.textContent = 'Failed to connect to API server.';
+      formAlert.style.display = 'block';
+    }
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

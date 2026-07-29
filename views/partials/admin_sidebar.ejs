@@ -1,0 +1,46 @@
+<div class="sidebar">
+  <div class="px-3 mb-4">
+    <small class="text-uppercase text-primary fw-bold tracking-wider" style="font-size: 0.75rem;">Admin Control</small>
+    <h6 class="text-white mt-1 mb-0">System Settings</h6>
+  </div>
+
+  <a href="/admin/dashboard" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'admin_dashboard' ? 'active' : '' %>">
+    <i class="fa-solid fa-chart-line"></i>
+    <span>Admin Dashboard</span>
+  </a>
+
+  <a href="/admin/roads" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'manage_roads' ? 'active' : '' %>">
+    <i class="fa-solid fa-road-barrier"></i>
+    <span>Roads & Junctions</span>
+  </a>
+
+  <a href="/admin/users" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'manage_users' ? 'active' : '' %>">
+    <i class="fa-solid fa-users-gear"></i>
+    <span>User Management</span>
+  </a>
+
+  <a href="/admin/settings" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'settings' ? 'active' : '' %>">
+    <i class="fa-solid fa-sliders"></i>
+    <span>Simulation Engine</span>
+  </a>
+
+  <a href="/admin/logs" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'logs' ? 'active' : '' %>">
+    <i class="fa-solid fa-terminal"></i>
+    <span>System Logs</span>
+  </a>
+
+  <hr class="border-glass my-3">
+
+  <div class="px-3 mb-2">
+    <small class="text-uppercase text-secondary" style="font-size: 0.7rem;">Quick Links</small>
+  </div>
+  
+  <a href="/live-map" class="sidebar-link">
+    <i class="fa-solid fa-map-location-dot text-info"></i>
+    <span>View Live Map</span>
+  </a>
+  <a href="/route-planner" class="sidebar-link">
+    <i class="fa-solid fa-route text-success"></i>
+    <span>Routing Agent</span>
+  </a>
+</div>

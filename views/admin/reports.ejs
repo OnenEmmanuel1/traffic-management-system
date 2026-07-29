@@ -1,0 +1,190 @@
+<%- include('../partials/header') %>
+
+<div class="tms-page-header">
+  <h1 class="tms-page-title">Analytics Reports</h1>
+  <p class="tms-page-subtitle">Analyze historical congestion records, vehicle distributions, and download CSV sheets</p>
+</div>
+
+<!-- Filters Panel -->
+<div class="tms-card tms-mb-lg">
+  <div class="tms-card-title"><i class="fa-solid fa-filter"></i> Report Scope Filters</div>
+  
+  <form id="filter-form" class="tms-d-flex tms-flex-row tms-gap-md tms-align-center" style="flex-wrap: wrap;">
+    <div class="tms-form-group" style="margin-bottom: 0; flex: 1; min-width: 200px;">
+      <label class="tms-label" for="report-intersection">Filter by Intersection Node</label>
+      <select id="report-intersection" class="tms-select">
+        <option value="">-- All Intersections --</option>
+        <% intersections.forEach(node => { %>
+          <option value="<%= node.id %>"><%= node.name %></option>
+        <% }) %>
+      </select>
+    </div>
+
+    <div class="tms-form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+      <label class="tms-label" for="report-start-date">Start Date</label>
+      <input type="date" id="report-start-date" class="tms-input">
+    </div>
+
+    <div class="tms-form-group" style="margin-bottom: 0; flex: 1; min-width: 150px;">
+      <label class="tms-label" for="report-end-date">End Date</label>
+      <input type="date" id="report-end-date" class="tms-input">
+    </div>
+
+    <div class="tms-d-flex tms-gap-sm" style="align-self: flex-end; margin-top: 10px;">
+      <button type="submit" class="tms-btn tms-btn-primary">
+        <i class="fa-solid fa-circle-check"></i> Apply Filters
+      </button>
+      <button type="button" id="export-csv-btn" class="tms-btn tms-btn-success">
+        <i class="fa-solid fa-file-csv"></i> Export CSV
+      </button>
+    </div>
+  </form>
+</div>
+
+<!-- Analytics Dashboard KPI cards -->
+<div class="tms-grid">
+  <div class="tms-card">
+    <div class="tms-card-title">Aggregated Records</div>
+    <div class="tms-card-value" id="stats-total">0</div>
+  </div>
+  
+  <div class="tms-card">
+    <div class="tms-card-title">Average Vehicle Density</div>
+    <div class="tms-card-value" id="stats-avg">0</div>
+  </div>
+  
+  <div class="tms-card">
+    <div class="tms-card-title">Congestion Distribution</div>
+    <div style="margin-top: 5px;">
+      <div class="tms-d-flex tms-justify-between tms-align-center" style="font-size:0.85rem; padding: 2px 0;">
+        <span>Low (Green):</span> <strong id="stats-low">0</strong>
+      </div>
+      <div class="tms-d-flex tms-justify-between tms-align-center" style="font-size:0.85rem; padding: 2px 0;">
+        <span>Moderate (Amber):</span> <strong id="stats-mod">0</strong>
+      </div>
+      <div class="tms-d-flex tms-justify-between tms-align-center" style="font-size:0.85rem; padding: 2px 0;">
+        <span>High (Red):</span> <strong id="stats-high" style="color:var(--tms-color-high);">0</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Data Table -->
+<div class="tms-card">
+  <div class="tms-card-title"><i class="fa-solid fa-database"></i> Traffic History Log (Showing latest 500 records)</div>
+  
+  <div class="tms-table-responsive">
+    <table class="tms-table">
+      <thead>
+        <tr>
+          <th>Time Recorded</th>
+          <th>Road Segment Way</th>
+          <th>Vehicle Density</th>
+          <th>Road Capacity Limit</th>
+          <th>Congestion Level</th>
+        </tr>
+      </thead>
+      <tbody id="report-table-body">
+        <tr>
+          <td colspan="5" class="tms-text-center tms-text-muted">Loading historical dataset...</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const filterForm = document.getElementById('filter-form');
+  const intersectionSelect = document.getElementById('report-intersection');
+  const startDateInput = document.getElementById('report-start-date');
+  const endDateInput = document.getElementById('report-end-date');
+
+  const statsTotal = document.getElementById('stats-total');
+  const statsAvg = document.getElementById('stats-avg');
+  const statsLow = document.getElementById('stats-low');
+  const statsMod = document.getElementById('stats-mod');
+  const statsHigh = document.getElementById('stats-high');
+
+  const tableBody = document.getElementById('report-table-body');
+  const csvBtn = document.getElementById('export-csv-btn');
+
+  // Trigger query on form submit
+  filterForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    fetchReportData();
+  });
+
+  // Export CSV triggers redirect to file route
+  csvBtn.addEventListener('click', () => {
+    const intId = intersectionSelect.value;
+    const start = startDateInput.value;
+    const end = endDateInput.value;
+    
+    let url = `/api/traffic/report-csv?`;
+    if (intId) url += `intersection_id=${intId}&`;
+    if (start) url += `start_date=${start}&`;
+    if (end) url += `end_date=${end}&`;
+    
+    window.location.href = url;
+  });
+
+  async function fetchReportData() {
+    const intId = intersectionSelect.value;
+    const start = startDateInput.value;
+    const end = endDateInput.value;
+
+    let url = `/api/traffic/report-data?`;
+    if (intId) url += `intersection_id=${intId}&`;
+    if (start) url += `start_date=${start}&`;
+    if (end) url += `end_date=${end}&`;
+
+    try {
+      tableBody.innerHTML = `<tr><td colspan="5" class="tms-text-center tms-text-muted">Fetching matching logs...</td></tr>`;
+      
+      const res = await fetch(url).then(r => r.json());
+      if (res.success) {
+        // Update stats
+        statsTotal.textContent = res.totals.total_records;
+        statsAvg.textContent = `${res.totals.avg_vehicles} vehicles`;
+        statsLow.textContent = res.totals.low_count;
+        statsMod.textContent = res.totals.mod_count;
+        statsHigh.textContent = res.totals.high_count;
+
+        // Render table
+        if (res.records.length === 0) {
+          tableBody.innerHTML = `<tr><td colspan="5" class="tms-text-center tms-text-muted" style="padding:20px;">No historical records found for this scope. Try widening your dates.</td></tr>`;
+          return;
+        }
+
+        let rowsHtml = '';
+        res.records.forEach(r => {
+          const dateStr = new Date(r.recorded_at).toLocaleString();
+          const levelClass = r.congestion_level.toLowerCase();
+          
+          rowsHtml += `
+            <tr>
+              <td>${dateStr}</td>
+              <td style="font-weight:600;">${r.from_name.split(' (')[0]} &rarr; ${r.to_name.split(' (')[0]}</td>
+              <td>${r.vehicle_count} vehicles</td>
+              <td>${r.capacity} capacity</td>
+              <td>
+                <span class="tms-badge tms-badge-${levelClass}">${r.congestion_level}</span>
+              </td>
+            </tr>
+          `;
+        });
+        tableBody.innerHTML = rowsHtml;
+      }
+    } catch (err) {
+      console.error('Error fetching logs:', err);
+      tableBody.innerHTML = `<tr><td colspan="5" class="tms-text-center tms-alert tms-alert-danger">Failed to fetch report data.</td></tr>`;
+    }
+  }
+
+  // Load immediately
+  fetchReportData();
+});
+</script>
+
+<%- include('../partials/footer') %>

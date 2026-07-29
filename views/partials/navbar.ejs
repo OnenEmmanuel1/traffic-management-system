@@ -1,0 +1,77 @@
+<!-- Top Header Navbar (Kemetra Light Themed) -->
+<div class="tms-navbar" style="padding: 12px 20px; margin-bottom: 24px; border-radius: var(--tms-radius-lg); background-color: #ffffff; display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--tms-color-border); box-shadow: 0 1px 3px rgba(0,0,0,0.02);">
+  
+  <!-- Left Side: Location Selector Dropdown -->
+  <div class="tms-location-dropdown">
+    <div class="tms-location-details">
+      <div class="tms-location-name">
+        <span>Central Uyo</span>
+        <i class="fa-solid fa-chevron-down" style="font-size: 0.7rem; color: var(--tms-color-text-muted); margin-left: 2px;"></i>
+      </div>
+      <div class="tms-location-status">
+        <span class="tms-status-dot"></span>
+        <span>Online</span>
+        <span style="color: var(--tms-color-text-muted); margin-left: 4px; font-size: 0.6rem;">Update 20-32</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Center: Navigation Tabs (Overview / Intersections / Roads / Analytics / Settings) -->
+  <div class="tms-navbar-tabs">
+    <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') { %>
+      <a href="/admin/dashboard" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'tms-active' : '' %>">
+        Overview
+      </a>
+      <a href="/admin/intersections" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'intersections' ? 'tms-active' : '' %>">
+        Intersections
+      </a>
+      <a href="/admin/roads" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'roads' ? 'tms-active' : '' %>">
+        Road Segments
+      </a>
+      <a href="/admin/reports" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'reports' ? 'tms-active' : '' %>">
+        Analytics Reports
+      </a>
+      <a href="/admin/settings" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'tms-active' : '' %>">
+        Settings
+      </a>
+    <% } else { %>
+      <a href="/" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'planner' ? 'tms-active' : '' %>">
+        Route Planner
+      </a>
+      <a href="/auth/login" class="tms-navbar-tab <%= typeof activePage !== 'undefined' && activePage === 'login' ? 'tms-active' : '' %>">
+        Admin Access
+      </a>
+    <% } %>
+  </div>
+
+  <!-- Right Side: Alarm Notifications & Admin User Profile Panel -->
+  <div class="tms-d-flex tms-align-center" style="gap: 16px;">
+    
+    <!-- Active Incident Alarm Notification Bell -->
+    <div style="position: relative; cursor: pointer; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--tms-color-border); display: flex; align-items: center; justify-content: center; background-color: #f8fafc;">
+      <i class="fa-solid fa-bell" style="font-size: 0.95rem; color: #475569;"></i>
+      <span style="position: absolute; top: -2px; right: -2px; background-color: #ef4444; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.55rem; color: #fff; font-weight: 700; border: 1px solid #ffffff;">3</span>
+    </div>
+ 
+    <!-- User identity details & Avatar -->
+    <div class="tms-d-flex tms-align-center" style="gap: 10px; padding: 4px 8px; background-color: #f8fafc; border: 1px solid var(--tms-color-border); border-radius: 20px;">
+      
+      <!-- Avatar with initials -->
+      <div style="width: 28px; height: 28px; border-radius: 50%; background-color: #15803d; color: #ffffff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.78rem; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+        <%= (typeof currentUser !== 'undefined' && currentUser) ? currentUser.name.split(' ').map(n => n.charAt(0)).join('').toUpperCase() : 'GU' %>
+      </div>
+
+      <div style="text-align: left; line-height: 1.1; padding-right: 4px;">
+        <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+          <div style="font-size: 0.8rem; font-weight: 700; color: #0f172a;"><%= currentUser.name %></div>
+          <div style="font-size: 0.62rem; color: #64748b; font-weight: 600; text-transform: uppercase;"><%= currentUser.role %></div>
+        <% } else { %>
+          <div style="font-size: 0.8rem; font-weight: 700; color: #0f172a;">Guest User</div>
+          <div style="font-size: 0.62rem; color: #64748b; font-weight: 600; text-transform: uppercase;">Road User</div>
+        <% } %>
+      </div>
+
+    </div>
+
+  </div>
+</div>

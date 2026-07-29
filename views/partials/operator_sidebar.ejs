@@ -1,0 +1,46 @@
+<div class="sidebar">
+  <div class="px-3 mb-4">
+    <small class="text-uppercase text-info fw-bold tracking-wider" style="font-size: 0.75rem;">Operator Control</small>
+    <h6 class="text-white mt-1 mb-0">Live Traffic Control</h6>
+  </div>
+
+  <a href="/operator/dashboard" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'operator_dashboard' ? 'active' : '' %>">
+    <i class="fa-solid fa-square-poll-vertical"></i>
+    <span>Control Dashboard</span>
+  </a>
+
+  <a href="/operator/monitor" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'monitor' ? 'active' : '' %>">
+    <i class="fa-solid fa-circle-nodes"></i>
+    <span>Junction Monitor</span>
+  </a>
+
+  <a href="/operator/signals" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'signal_control' ? 'active' : '' %>">
+    <i class="fa-solid fa-traffic-light"></i>
+    <span>Signal Management</span>
+  </a>
+
+  <a href="/operator/alerts" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'alerts' ? 'active' : '' %>">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+    <span>Incident Alerts</span>
+  </a>
+
+  <a href="/operator/reports" class="sidebar-link <%= typeof activeSubPage !== 'undefined' && activeSubPage === 'reports' ? 'active' : '' %>">
+    <i class="fa-solid fa-file-invoice-dollar"></i>
+    <span>Analytical Reports</span>
+  </a>
+
+  <hr class="border-glass my-3">
+
+  <div class="px-3 mb-2">
+    <small class="text-uppercase text-secondary" style="font-size: 0.7rem;">Quick Links</small>
+  </div>
+  
+  <a href="/live-map" class="sidebar-link">
+    <i class="fa-solid fa-map-location-dot text-info"></i>
+    <span>View Live Map</span>
+  </a>
+  <a href="/route-planner" class="sidebar-link">
+    <i class="fa-solid fa-route text-success"></i>
+    <span>Routing Agent</span>
+  </a>
+</div>

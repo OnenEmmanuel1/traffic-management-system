@@ -1,0 +1,204 @@
+<%- include('../partials/header') %>
+
+<div class="tms-page-header">
+  <h1 class="tms-page-title">Manage Intersections</h1>
+  <p class="tms-page-subtitle">Configure Uyo intersection network node points and map positions</p>
+</div>
+
+<div class="tms-d-flex tms-flex-row tms-gap-lg tms-w-100">
+  
+  <!-- Left Side: Intersection Form (Create or Edit) -->
+  <div class="tms-card" style="flex: 1; height: fit-content;">
+    <div class="tms-card-title" id="form-title"><i class="fa-solid fa-circle-plus"></i> Add New Intersection</div>
+    
+    <div id="form-alert" class="tms-alert tms-alert-danger" style="display:none; padding: 10px; margin-bottom: 12px;"></div>
+    
+    <form id="intersection-form">
+      <input type="hidden" id="intersection-id" value="">
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="int-name">Intersection Name</label>
+        <input type="text" id="int-name" class="tms-input" placeholder="e.g. Aka Road / Udo Udoma Avenue" required>
+      </div>
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="int-x">Map Position X Coordinate</label>
+        <input type="number" id="int-x" class="tms-input" min="50" max="750" placeholder="e.g. 480" required>
+        <span class="tms-text-muted" style="font-size:0.75rem;">Scale: 50 to 750 (horizontal position on map canvas)</span>
+      </div>
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="int-y">Map Position Y Coordinate</label>
+        <input type="number" id="int-y" class="tms-input" min="50" max="550" placeholder="e.g. 500" required>
+        <span class="tms-text-muted" style="font-size:0.75rem;">Scale: 50 to 550 (vertical position on map canvas)</span>
+      </div>
+      
+      <div class="tms-d-flex tms-gap-sm tms-mt-lg">
+        <button type="submit" class="tms-btn tms-btn-primary" id="submit-btn" style="flex: 1;">
+          <i class="fa-solid fa-save"></i> Save Node
+        </button>
+        <button type="button" class="tms-btn tms-btn-secondary" id="cancel-btn" style="display: none;">
+          Cancel
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Right Side: Intersections List Table -->
+  <div class="tms-card" style="flex: 2;">
+    <div class="tms-card-title"><i class="fa-solid fa-list"></i> Registered Intersection Nodes</div>
+    
+    <div class="tms-table-responsive">
+      <table class="tms-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>X Coord</th>
+            <th>Y Coord</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (intersections.length === 0) { %>
+            <tr>
+              <td colspan="5" class="tms-text-center tms-text-muted">No intersections registered in system.</td>
+            </tr>
+          <% } else { %>
+            <% intersections.forEach(intersection => { %>
+              <tr id="row-<%= intersection.id %>">
+                <td>#<%= intersection.id %></td>
+                <td class="node-name"><%= intersection.name %></td>
+                <td class="node-x"><%= intersection.x_coord %></td>
+                <td class="node-y"><%= intersection.y_coord %></td>
+                <td>
+                  <div class="tms-d-flex tms-gap-sm">
+                    <button class="tms-btn tms-btn-secondary edit-btn" style="padding: 4px 8px; font-size: 0.8rem;"
+                            data-id="<%= intersection.id %>"
+                            data-name="<%= intersection.name %>"
+                            data-x="<%= intersection.x_coord %>"
+                            data-y="<%= intersection.y_coord %>">
+                      <i class="fa-solid fa-edit"></i> Edit
+                    </button>
+                    <button class="tms-btn tms-btn-danger delete-btn" style="padding: 4px 8px; font-size: 0.8rem;"
+                            data-id="<%= intersection.id %>">
+                      <i class="fa-solid fa-trash"></i> Delete
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('intersection-form');
+  const idInput = document.getElementById('intersection-id');
+  const nameInput = document.getElementById('int-name');
+  const xInput = document.getElementById('int-x');
+  const yInput = document.getElementById('int-y');
+  
+  const formTitle = document.getElementById('form-title');
+  const submitBtn = document.getElementById('submit-btn');
+  const cancelBtn = document.getElementById('cancel-btn');
+  const formAlert = document.getElementById('form-alert');
+
+  // Edit Click Handler
+  document.querySelectorAll('.edit-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const id = btn.getAttribute('data-id');
+      const name = btn.getAttribute('data-name');
+      const x = btn.getAttribute('data-x');
+      const y = btn.getAttribute('data-y');
+
+      idInput.value = id;
+      nameInput.value = name;
+      xInput.value = x;
+      yInput.value = y;
+
+      formTitle.innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Edit Intersection #${id}`;
+      submitBtn.innerHTML = `<i class="fa-solid fa-check"></i> Update Node`;
+      cancelBtn.style.display = 'inline-flex';
+      formAlert.style.display = 'none';
+      
+      // Scroll to form
+      form.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+
+  // Cancel Handler
+  cancelBtn.addEventListener('click', () => {
+    resetForm();
+  });
+
+  function resetForm() {
+    idInput.value = '';
+    form.reset();
+    formTitle.innerHTML = `<i class="fa-solid fa-circle-plus"></i> Add New Intersection`;
+    submitBtn.innerHTML = `<i class="fa-solid fa-save"></i> Save Node`;
+    cancelBtn.style.display = 'none';
+    formAlert.style.display = 'none';
+  }
+
+  // Delete Click Handler
+  document.querySelectorAll('.delete-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = btn.getAttribute('data-id');
+      if (confirm(`Are you sure you want to delete Intersection #${id}? All connected road segments will also be deleted.`)) {
+        try {
+          const res = await fetch(`/api/admin/intersections/${id}`, { method: 'DELETE' }).then(r => r.json());
+          if (res.success) {
+            window.location.reload();
+          } else {
+            alert(res.error || 'Failed to delete intersection.');
+          }
+        } catch (err) {
+          alert('Network connection error.');
+        }
+      }
+    });
+  });
+
+  // Submit Handler
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formAlert.style.display = 'none';
+    
+    const id = idInput.value;
+    const bodyData = {
+      name: nameInput.value,
+      x_coord: parseFloat(xInput.value),
+      y_coord: parseFloat(yInput.value)
+    };
+
+    const url = id ? `/api/admin/intersections/${id}` : '/api/admin/intersections';
+    const method = id ? 'PUT' : 'POST';
+
+    try {
+      const res = await fetch(url, {
+        method: method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      }).then(r => r.json());
+
+      if (res.success) {
+        window.location.reload();
+      } else {
+        formAlert.textContent = res.error || 'Failed to save intersection.';
+        formAlert.style.display = 'block';
+      }
+    } catch (err) {
+      formAlert.textContent = 'Failed to connect to API server.';
+      formAlert.style.display = 'block';
+    }
+  });
+});
+</script>
+
+<%- include('../partials/footer') %>

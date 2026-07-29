@@ -1,0 +1,213 @@
+<%- include('../partials/header') %>
+
+<div class="tms-page-header">
+  <h1 class="tms-page-title">System Settings</h1>
+  <p class="tms-page-subtitle">Adjust real-time simulation bounds, congestion ratio thresholds, and adaptive signal constraints</p>
+</div>
+
+<div class="tms-d-flex tms-flex-row tms-gap-lg tms-w-100">
+
+  <!-- Left Side: Simulator and Congestion Settings -->
+  <div class="tms-card" style="flex: 1; height: fit-content;">
+    <div class="tms-card-title"><i class="fa-solid fa-gears"></i> Engine Configurations</div>
+    
+    <div id="settings-alert" class="tms-alert" style="display: none; padding: 10px; margin-bottom: 15px;"></div>
+    
+    <form id="global-settings-form">
+      
+      <h3 style="font-size: 0.95rem; font-weight: 700; margin: 15px 0 10px 0; border-bottom: 1px solid var(--tms-color-border); padding-bottom: 5px;">
+        TRAFFIC SIMULATOR
+      </h3>
+      
+      <div class="tms-form-group">
+        <label class="tms-label" for="sim-min">Min Sim Vehicles per Segment</label>
+        <input type="number" id="sim-min" class="tms-input" min="0" max="100" value="<%= configs.sim_min_vehicles %>" required>
+      </div>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="sim-max">Max Sim Vehicles per Segment</label>
+        <input type="number" id="sim-max" class="tms-input" min="5" max="500" value="<%= configs.sim_max_vehicles %>" required>
+      </div>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="sim-interval">Simulation Tick Loop (seconds)</label>
+        <input type="number" id="sim-interval" class="tms-input" min="5" max="300" value="<%= configs.sim_interval_seconds %>" required>
+        <span class="tms-text-muted" style="font-size: 0.75rem;">Simulator regenerates traffic counts at this rate</span>
+      </div>
+
+      <h3 style="font-size: 0.95rem; font-weight: 700; margin: 25px 0 10px 0; border-bottom: 1px solid var(--tms-color-border); padding-bottom: 5px;">
+        CONGESTION DETECTION & WEIGHTS
+      </h3>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="thresh-low">Moderate Threshold Ratio (Low &rarr; Moderate)</label>
+        <input type="number" id="thresh-low" class="tms-input" min="0.10" max="0.50" step="0.05" value="<%= configs.threshold_low_mod %>" required>
+        <span class="tms-text-muted" style="font-size: 0.75rem;">Congestion ratio (vehicles/capacity) above this is Moderate</span>
+      </div>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="thresh-high">High Threshold Ratio (Moderate &rarr; High)</label>
+        <input type="number" id="thresh-high" class="tms-input" min="0.55" max="0.95" step="0.05" value="<%= configs.threshold_mod_high %>" required>
+        <span class="tms-text-muted" style="font-size: 0.75rem;">Congestion ratio (vehicles/capacity) above this is High</span>
+      </div>
+
+      <div class="tms-form-group">
+        <label class="tms-label" for="penalty-factor">Dijkstra Congestion Penalty Weight</label>
+        <input type="number" id="penalty-factor" class="tms-input" min="1.0" max="10.0" step="0.1" value="<%= configs.congestion_penalty_factor %>" required>
+        <span class="tms-text-muted" style="font-size: 0.75rem;">Dijkstra travel time multiplier weight = Time * (1 + penalty * ratio)</span>
+      </div>
+
+      <button type="submit" class="tms-btn tms-btn-primary tms-btn-block tms-mt-lg" style="width: 100%; padding: 10px;">
+        <i class="fa-solid fa-save"></i> Save Global Configurations
+      </button>
+
+    </form>
+  </div>
+
+  <!-- Right Side: Adaptive Signal Configurations per Intersection -->
+  <div class="tms-card" style="flex: 1.5;">
+    <div class="tms-card-title"><i class="fa-solid fa-traffic-light"></i> Adaptive Signal Bounds per Intersection</div>
+    
+    <div id="signals-alert" class="tms-alert" style="display: none; padding: 10px; margin-bottom: 15px;"></div>
+    
+    <div class="tms-table-responsive">
+      <table class="tms-table" style="font-size: 0.85rem;">
+        <thead>
+          <tr>
+            <th>Intersection</th>
+            <th>Base Green (s)</th>
+            <th>Min Green (s)</th>
+            <th>Max Green (s)</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% intersectionConfigs.forEach(node => { %>
+            <tr id="sig-row-<%= node.id %>">
+              <td style="font-weight: 600;"><%= node.name.split(' (')[0] %></td>
+              <td>
+                <input type="number" id="sig-base-<%= node.id %>" class="tms-input" style="padding: 4px; width: 60px;" min="10" max="90" value="<%= node.base_green_seconds || 30 %>">
+              </td>
+              <td>
+                <input type="number" id="sig-min-<%= node.id %>" class="tms-input" style="padding: 4px; width: 60px;" min="5" max="40" value="<%= node.min_green_seconds || 10 %>">
+              </td>
+              <td>
+                <input type="number" id="sig-max-<%= node.id %>" class="tms-input" style="padding: 4px; width: 60px;" min="30" max="180" value="<%= node.max_green_seconds || 60 %>">
+              </td>
+              <td>
+                <button type="button" class="tms-btn tms-btn-secondary update-sig-btn" style="padding: 4px 8px; font-size: 0.75rem;" data-id="<%= node.id %>">
+                  <i class="fa-solid fa-arrows-rotate"></i> Update
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const globalForm = document.getElementById('global-settings-form');
+  const settingsAlert = document.getElementById('settings-alert');
+  const signalsAlert = document.getElementById('signals-alert');
+
+  // Submit Global configurations
+  globalForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    settingsAlert.style.display = 'none';
+    
+    const bodyData = {
+      sim_min_vehicles: parseInt(document.getElementById('sim-min').value),
+      sim_max_vehicles: parseInt(document.getElementById('sim-max').value),
+      sim_interval_seconds: parseInt(document.getElementById('sim-interval').value),
+      threshold_low_mod: parseFloat(document.getElementById('thresh-low').value),
+      threshold_mod_high: parseFloat(document.getElementById('thresh-high').value),
+      congestion_penalty_factor: parseFloat(document.getElementById('penalty-factor').value)
+    };
+
+    try {
+      const res = await fetch('/api/admin/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(bodyData)
+      }).then(r => r.json());
+
+      if (res.success) {
+        settingsAlert.className = 'tms-alert tms-alert-success';
+        settingsAlert.textContent = 'Global engine parameters updated successfully.';
+        settingsAlert.style.display = 'block';
+      } else {
+        settingsAlert.className = 'tms-alert tms-alert-danger';
+        settingsAlert.textContent = res.error || 'Failed to update configurations.';
+        settingsAlert.style.display = 'block';
+      }
+    } catch (err) {
+      settingsAlert.className = 'tms-alert tms-alert-danger';
+      settingsAlert.textContent = 'API server link lost.';
+      settingsAlert.style.display = 'block';
+    }
+  });
+
+  // Submit Signal parameters individual update
+  document.querySelectorAll('.update-sig-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      signalsAlert.style.display = 'none';
+      const id = btn.getAttribute('data-id');
+      
+      const baseInput = document.getElementById(`sig-base-${id}`);
+      const minInput = document.getElementById(`sig-min-${id}`);
+      const maxInput = document.getElementById(`sig-max-${id}`);
+
+      const base = parseInt(baseInput.value);
+      const min = parseInt(minInput.value);
+      const max = parseInt(maxInput.value);
+
+      if (min >= max) {
+        signalsAlert.className = 'tms-alert tms-alert-danger';
+        signalsAlert.textContent = 'Minimum green time must be less than maximum green time.';
+        signalsAlert.style.display = 'block';
+        return;
+      }
+
+      if (base < min || base > max) {
+        signalsAlert.className = 'tms-alert tms-alert-danger';
+        signalsAlert.textContent = 'Base green time must fall inside the min and max bounds.';
+        signalsAlert.style.display = 'block';
+        return;
+      }
+
+      try {
+        const res = await fetch(`/api/admin/signal-configs/${id}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            base_green_seconds: base,
+            min_green_seconds: min,
+            max_green_seconds: max
+          })
+        }).then(r => r.json());
+
+        if (res.success) {
+          signalsAlert.className = 'tms-alert tms-alert-success';
+          signalsAlert.textContent = 'Intersection signal limits updated successfully.';
+          signalsAlert.style.display = 'block';
+        } else {
+          signalsAlert.className = 'tms-alert tms-alert-danger';
+          signalsAlert.textContent = res.error || 'Failed to update signals.';
+          signalsAlert.style.display = 'block';
+        }
+      } catch (err) {
+        signalsAlert.className = 'tms-alert tms-alert-danger';
+        signalsAlert.textContent = 'API connection error.';
+        signalsAlert.style.display = 'block';
+      }
+    });
+  });
+
+});
+</script>
+
+<%- include('../partials/footer') %>

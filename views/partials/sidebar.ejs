@@ -1,0 +1,89 @@
+<!-- Sidebar Navigation -->
+<div class="tms-sidebar">
+  <div class="tms-brand" style="margin-bottom: 30px; display: flex; align-items: center; gap: 12px; padding-left: 8px;">
+    <i class="fa-solid fa-traffic-light" style="color: #16a34a; font-size: 1.3rem;"></i>
+    <span style="font-weight: 800; font-size: 1.25rem; color: #0f172a; letter-spacing: -0.03em;">TrafficFlow</span>
+  </div>
+
+  <ul class="tms-nav-list" style="gap: 8px;">
+    <% if (typeof currentUser !== 'undefined' && currentUser && currentUser.role === 'admin') { %>
+      <!-- Admin Nav Links -->
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'tms-active' : '' %>">
+        <a href="/admin/dashboard" style="font-size: 0.9rem;">
+          <i class="fa-solid fa-chart-line" style="font-size: 1rem;"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'intersections' ? 'tms-active' : '' %>">
+        <a href="/admin/intersections" style="font-size: 0.9rem;">
+          <i class="fa-solid fa-circle-nodes" style="font-size: 1rem;"></i>
+          <span>Intersections</span>
+        </a>
+      </li>
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'roads' ? 'tms-active' : '' %>">
+        <a href="/admin/roads" style="font-size: 0.9rem;">
+          <i class="fa-solid fa-road" style="font-size: 1rem;"></i>
+          <span>Road Segments</span>
+        </a>
+      </li>
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'reports' ? 'tms-active' : '' %>">
+        <a href="/admin/reports" style="font-size: 0.9rem;">
+          <i class="fa-solid fa-chart-simple" style="font-size: 1rem;"></i>
+          <span>Analytics Reports</span>
+        </a>
+      </li>
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'tms-active' : '' %>">
+        <a href="/admin/settings" style="font-size: 0.9rem;">
+          <i class="fa-solid fa-sliders" style="font-size: 1rem;"></i>
+          <span>System Settings</span>
+        </a>
+      </li>
+      <!-- Secondary Nav items (Store & Get Help) separated at the bottom of the list -->
+      <li class="tms-nav-item" style="margin-top: 24px; border-top: 1px solid var(--tms-color-border); padding-top: 16px;">
+        <a href="#" onclick="alert('TrafficFlow Store is a prototype feature.')" style="font-size: 0.9rem; padding: 6px 12px; color: var(--tms-color-text-muted);">
+          <i class="fa-solid fa-store" style="font-size: 1rem;"></i>
+          <span>Store</span>
+        </a>
+      </li>
+      <li class="tms-nav-item">
+        <a href="#" onclick="alert('Help line: Support desk is online.')" style="font-size: 0.9rem; padding: 6px 12px; color: var(--tms-color-text-muted);">
+          <i class="fa-solid fa-circle-question" style="font-size: 1rem;"></i>
+          <span>Get Help</span>
+        </a>
+      </li>
+    <% } else { %>
+      <!-- Road User Public Links -->
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'planner' ? 'tms-active' : '' %>">
+        <a href="/" style="font-size: 0.9rem;">
+          <i class="fa-solid fa-route" style="font-size: 1rem;"></i>
+          <span>Route Planner</span>
+        </a>
+      </li>
+      <li class="tms-nav-item <%= typeof activePage !== 'undefined' && activePage === 'login' ? 'tms-active' : '' %>">
+        <!-- Make Admin Access look like a button for guests -->
+        <a href="/auth/login" class="tms-btn tms-btn-primary tms-btn-block" style="font-size: 0.9rem; margin-top: 8px; justify-content: center;">
+          <i class="fa-solid fa-lock" style="font-size: 1rem;"></i>
+          <span>Admin Access</span>
+        </a>
+      </li>
+    <% } %>
+  </ul>
+
+  <% if (typeof currentUser !== 'undefined' && currentUser) { %>
+    <div class="tms-sidebar-footer" style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--tms-color-border);">
+      <div class="tms-user-badge" style="margin-bottom: 12px; padding: 0 4px;">
+        <span class="tms-user-name" style="font-size: 0.85rem; font-weight: 700; color: var(--tms-color-text-main);"><%= currentUser.name %></span>
+        <span class="tms-user-role" style="font-size: 0.68rem; font-weight: 600; color: var(--tms-color-text-muted); text-transform: uppercase; letter-spacing: 0.05em;"><%= currentUser.role %></span>
+      </div>
+      <form action="/auth/logout" method="POST">
+        <button type="submit" class="tms-btn tms-btn-secondary tms-btn-block" style="padding: 6px 12px; font-size: 0.82rem; border-color: var(--tms-color-border); color: var(--tms-color-text-main); width: 100%;">
+          <i class="fa-solid fa-power-off" style="color: var(--tms-color-danger); margin-right: 4px;"></i> Sign Out
+        </button>
+      </form>
+    </div>
+  <% } else { %>
+    <div class="tms-sidebar-footer tms-text-center" style="margin-top: auto; padding-top: 12px; border-top: 1px solid var(--tms-color-border);">
+      <span class="tms-user-role" style="color: var(--tms-color-text-muted); font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em;">Uyo Prototype</span>
+    </div>
+  <% } %>
+</div>
